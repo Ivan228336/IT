@@ -39,6 +39,7 @@ INSTALLED_APPS = [
     "constance.backends.database",
     "modules.core",
     "modules.auth_service",
+    "modules.product",
     "django_cleanup.apps.CleanupConfig",  # должен быть последним в списке (https://pypi.org/project/django-cleanup/)
 ]
 

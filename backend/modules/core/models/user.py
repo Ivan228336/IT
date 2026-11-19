@@ -95,3 +95,25 @@ class User(UserAuthServiceModel):
 
     def __str__(self):
         return f"{self.email}"
+
+class Role(models.Model):
+    """Роли в системе: Buyer, Author, Moderator, Admin, Arbitrator"""
+    name = models.CharField(max_length=50, unique=True, verbose_name="Название роли")
+    description = models.TextField(blank=True, verbose_name="Описание")
+
+    class Meta:
+        verbose_name = 'роль'
+        verbose_name_plural = 'роли'
+
+    def __str__(self):
+        return self.name
+
+class UserRole(models.Model):
+    """Связь пользователя и роли (Многие-ко-многим)"""
+    user = models.ForeignKey(User, on_delete=models.CASCADE, related_name="roles")
+    role = models.ForeignKey(Role, on_delete=models.CASCADE, related_name="users")
+
+    class Meta:
+        verbose_name = "связь пользователя и роли"
+        verbose_name_plural = "связи пользователЫей к роли"
+        unique_together = ('user', 'role')

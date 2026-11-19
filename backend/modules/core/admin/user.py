@@ -4,6 +4,8 @@ from django.utils.translation import gettext_lazy as _
 
 from modules.core.models import User
 
+from .roles import UserRoleInline
+
 
 @admin.register(User)
 class UserAdmin(UserAdmin):
@@ -12,7 +14,7 @@ class UserAdmin(UserAdmin):
         (None, {"fields": ("email", "password")}),
         (
             _("Personal info"),
-            {"fields": ("username", "photo", "status")},
+            {"fields": ("username", "photo")},
         ),
         (
             _("Permissions"),
@@ -48,3 +50,5 @@ class UserAdmin(UserAdmin):
     search_fields = ("email",)
 
     readonly_fields = ("date_joined",)
+
+    inlines = [UserRoleInline]
