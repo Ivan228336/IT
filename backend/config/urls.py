@@ -11,6 +11,7 @@ from ninja import NinjaAPI
 from modules.auth_service.api.v1 import auth_service_router
 from modules.core.utils.email_send import email_check_router
 from modules.core.utils.healthcheck import health_router
+from modules.product.api.v1.product import product_router
 
 
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
@@ -20,7 +21,8 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 env = environ.Env()
 environ.Env.read_env(os.path.join(BASE_DIR, ".env"))
 
-api = NinjaAPI(title="sinx_API", version="1.0.1")
+api = NinjaAPI(title="IP_API", version="1.0.1")
+api.add_router("/product", product_router)
 api.add_router("/health", health_router)
 api.add_router("/auth", auth_service_router)
 api.add_router("/", email_check_router)

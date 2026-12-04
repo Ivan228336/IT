@@ -24,7 +24,7 @@ class Tag(models.Model):
         verbose_name_plural = 'тэги ИС'
 
     def __str__(self):
-        return self.name
+        return self.nameЫ
     
 class Product(models.Model):
     """Цифровой продукт (ИС)"""
