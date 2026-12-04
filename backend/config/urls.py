@@ -35,6 +35,9 @@ urlpatterns = [
     # ...
 ]
 
+if settings.DEBUG:
+    urlpatterns += static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)
+
 admin.site.site_header = env.str("DJANGO_ADMIN_TITLE", default="Админ. панель")
 admin.site.site_title = env.str("DJANGO_ADMIN_TITLE", default="Админ. панель")
 

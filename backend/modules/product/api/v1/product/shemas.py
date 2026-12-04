@@ -44,8 +44,7 @@ class FullProductCardSchema(Schema):
     tags: List[TagSchema] = []
     author: AuthorShortSchema
 
-# Создание (Обратите внимание: файл лучше передавать через multipart/form-data, 
-# но если через JSON, то тут будет строка (URL или base64), поэтому UploadedFile выносим в ручку)
+
 class ProductCreateSchema(Schema):
     title: str
     description: str
@@ -60,7 +59,7 @@ class ProductUpdateSchema(Schema):
     price: Optional[Decimal] = None
     category_id: Optional[int] = None
     tags: Optional[List[int]] = None
-    moderation_status: Optional[str] = None
+    # moderation_status: Optional[str] = None
 
 # Ответ на удаление
 class DeleteResponseSchema(Schema):

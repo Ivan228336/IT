@@ -24,7 +24,7 @@ class Tag(models.Model):
         verbose_name_plural = 'тэги ИС'
 
     def __str__(self):
-        return self.nameЫ
+        return self.name
     
 class Product(models.Model):
     """Цифровой продукт (ИС)"""
@@ -52,9 +52,15 @@ class Product(models.Model):
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
 
+    @staticmethod
+    def resolve_file(obj):
+        return obj.file.url if obj.file else None
+
     class Meta:
         verbose_name = 'интеллектуальная собственность'
         verbose_name_plural = 'объекты интеллектуальной собственности'
 
     def __str__(self):
         return self.title
+
+    
