@@ -1,0 +1,26 @@
+<div class="feed-out">
+  <div class="feed-container">
+    <header class="feed-header">
+      <span class="feed-header--logo">
+        <tabler-icon icon="brand-angular"></tabler-icon>
+      </span>
+      <div class="feed-header--search">
+        <tabler-icon icon="search"></tabler-icon>
+        <input placeholder="Поиск" class="feed-header--search__input" />
+      </div>
+      <div>
+        <button class="feed-header--button" routerLink="/profile">
+          <tabler-icon icon="user"></tabler-icon>
+        </button>
+      </div>
+    </header>
+    <div class="feed-content">
+      @for (item of dummyItems; track $index) {
+      <div
+        style="background-color: gainsboro; height: 12rem; border-radius: 1rem"
+      ></div>
+      }
+    </div>
+    <footer>Footer</footer>
+  </div>
+</div>
