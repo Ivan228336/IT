@@ -23,6 +23,12 @@ DEBUG = env.bool("DJANGO_DEBUG", default=False)
 
 ALLOWED_HOSTS = ["*"]
 
+# Origin фронтенда, которым разрешены CORS-запросы (через запятую в env)
+CORS_ALLOWED_ORIGINS = env.list(
+    "CORS_ALLOWED_ORIGINS",
+    default=["http://localhost:4200", "http://127.0.0.1:4200"],
+)
+
 # Application definition
 INSTALLED_APPS = [
     "django.contrib.admin",
@@ -47,6 +53,7 @@ AUTH_USER_MODEL = "core.User"
 
 MIDDLEWARE = [
     "django.middleware.security.SecurityMiddleware",
+    "modules.core.middleware.CorsMiddleware",
     "django.contrib.sessions.middleware.SessionMiddleware",
     "django.middleware.common.CommonMiddleware",
     "django.middleware.csrf.CsrfViewMiddleware",
@@ -236,5 +243,10 @@ if 'test' in sys.argv or os.environ.get('DJANGO_TEST_MODE'):
         'BACKEND': 'django.core.cache.backends.locmem.LocMemCache',
         'LOCATION': 'test-cache',
     }
+    CACHES['blacklist'] = {
+        'BACKEND': 'django.core.cache.backends.locmem.LocMemCache',
+        'LOCATION': 'test-blacklist',
+    }
+    PASSWORD_HASHERS = ['django.contrib.auth.hashers.MD5PasswordHasher']
 
 FRONTEND_URL=env.str('FRONTEND_URL')

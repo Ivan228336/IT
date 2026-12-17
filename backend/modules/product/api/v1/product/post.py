@@ -1,30 +1,35 @@
-from ninja import File
+from ninja import File, Form
+from ninja.errors import HttpError
 from ninja.files import UploadedFile
 
-from ....models import Product
+from ....models import Category, Product, Tag
 
 from modules.auth_service.utils.token import JWTBearers
+from modules.product.api.v1.product.helpers import serialize_product
 from modules.product.api.v1.product.router import product_router_general as router
 from modules.product.api.v1.product.shemas import FullProductCardSchema, ProductCreateSchema
 
-from ninja import Form
 
-@router.post("", auth=JWTBearers(), response=FullProductCardSchema)
+@router.post("/", auth=JWTBearers(), response=FullProductCardSchema)
 def create_product(request, data: Form[ProductCreateSchema], file: File[UploadedFile] = None):
-    author = request.user
-    
+    """Создание объекта ИС: сразу уходит на модерацию."""
+    category = Category.objects.filter(id=data.category_id).first()
+    if not category:
+        raise HttpError(400, "Категория не найдена")
+
+    tags = list(Tag.objects.filter(id__in=data.tags))
+    if len(tags) != len(set(data.tags)):
+        raise HttpError(400, "Некоторые теги не найдены")
+
     product = Product.objects.create(
-        author=author,
+        author=request.user,
         title=data.title,
         description=data.description,
         price=data.price,
-        category_id=data.category_id,
+        category=category,
         file=file,
-        moderation_status=Product.ModerationStatus.PENDING
+        moderation_status=Product.ModerationStatus.PENDING,
     )
-    
-   
-    if data.tags:
-        product.tags.set(data.tags)
-        
-    return product
+    product.tags.set(tags)
+
+    return serialize_product(product, request.user)

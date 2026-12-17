@@ -1,32 +1,7 @@
 from django.contrib.auth.models import BaseUserManager
-from django.core.validators import MaxValueValidator, MinValueValidator
 from django.db import models
-from pydantic import BaseModel
 
 from modules.auth_service.models import UserAuthServiceModel
-
-
-# def default_statistics():
-#     return {
-#         "created": {"places": 0, "events": 0, "routes": 0},
-#         "published": {"places": 0, "events": 0, "routes": 0},
-#         "visited": {"places": 0, "events": 0, "routes": 0},
-#     }
-
-
-# class CategoryStatisticsSchema(BaseModel):
-#     places: int = 0
-#     events: int = 0
-#     routes: int = 0
-
-
-# class UserStatisticsSchema(BaseModel):
-#     created: CategoryStatisticsSchema = CategoryStatisticsSchema()
-#     published: CategoryStatisticsSchema = CategoryStatisticsSchema()
-#     visited: CategoryStatisticsSchema = CategoryStatisticsSchema()
-
-#     def to_dict(self) -> dict:
-#         return self.model_dump()
 
 
 class CustomUserAuthManager(BaseUserManager["User"]):
@@ -54,29 +29,6 @@ class CustomUserAuthManager(BaseUserManager["User"]):
 
 
 class User(UserAuthServiceModel):
-    # age = models.IntegerField(
-    #     validators=[
-    #         MinValueValidator(0, "Возраст не может быть отрицательным"),
-    #         MaxValueValidator(99, "Максимальный возраст 99 лет"),
-    #     ],
-    #     blank=True,
-    #     null=True,
-    #     verbose_name="Возраст пользователя",
-    # )
-
-    # status = models.CharField(
-    #     max_length=70,
-    #     blank=True,
-    #     null=True,
-    #     verbose_name="Статус пользователя",
-    # )
-
-    # statistics = models.JSONField(
-    #     default=UserStatisticsSchema().to_dict,
-    #     blank=True,
-    #     verbose_name="Статистика пользователя",
-    # )
-
     photo = models.ImageField(blank=True, null=True, upload_to="users/photos/%Y/%m/%d/", verbose_name="Фото профиля")
 
     average_rating = models.FloatField(default=0, verbose_name="Рейтинг", max_length=5, blank=True, null=True)
@@ -85,19 +37,43 @@ class User(UserAuthServiceModel):
 
     custom_object_auth_manager = CustomUserAuthManager()
 
-    # @property
-    # def statistics_schema(self) -> UserStatisticsSchema:
-    #     return UserStatisticsSchema(**self.statistics)
-
-    # @statistics_schema.setter
-    # def statistics_schema(self, value: UserStatisticsSchema) -> None:
-    #     self.statistics = value.model_dump()
-
     def __str__(self):
         return f"{self.email}"
 
+    def has_role(self, role_name: str) -> bool:
+        return self.roles.filter(role__name=role_name).exists()
+
+    @property
+    def roles_list(self) -> list[str]:
+        return list(self.roles.values_list("role__name", flat=True))
+
+    @property
+    def is_moderator(self) -> bool:
+        """Модератор ИС: суперпользователь или роль Moderator/Admin."""
+        return self.is_superuser or self.has_role(Role.MODERATOR) or self.has_role(Role.ADMIN)
+
+    @property
+    def is_arbitrator(self) -> bool:
+        """Арбитр споров: суперпользователь или роль Arbitrator/Admin."""
+        return self.is_superuser or self.has_role(Role.ARBITRATOR) or self.has_role(Role.ADMIN)
+
+
 class Role(models.Model):
-    """Роли в системе: Buyer, Author, Moderator, Admin, Arbitrator"""
+    """Роли в системе"""
+    BUYER = "Buyer"
+    AUTHOR = "Author"
+    MODERATOR = "Moderator"
+    ADMIN = "Admin"
+    ARBITRATOR = "Arbitrator"
+
+    russian_names = {
+        BUYER: "Покупатель",
+        AUTHOR: "Автор",
+        MODERATOR: "Модератор",
+        ADMIN: "Администратор",
+        ARBITRATOR: "Арбитр",
+    }
+
     name = models.CharField(max_length=50, unique=True, verbose_name="Название роли")
     description = models.TextField(blank=True, verbose_name="Описание")
 
@@ -108,6 +84,7 @@ class Role(models.Model):
     def __str__(self):
         return self.name
 
+
 class UserRole(models.Model):
     """Связь пользователя и роли (Многие-ко-многим)"""
     user = models.ForeignKey(User, on_delete=models.CASCADE, related_name="roles")
@@ -115,5 +92,5 @@ class UserRole(models.Model):
 
     class Meta:
         verbose_name = "связь пользователя и роли"
-        verbose_name_plural = "связи пользователЫей к роли"
+        verbose_name_plural = "связи пользователей с ролями"
         unique_together = ('user', 'role')

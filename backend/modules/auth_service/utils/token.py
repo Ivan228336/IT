@@ -56,6 +56,26 @@ class JWTBearers(HttpBearer):
             raise AuthenticationError(f"Authentication failed: {str(e)}")
 
 
+def get_optional_user(request: HttpRequest):
+    """Пользователь по Bearer-токену, если он передан и валиден, иначе None."""
+    header = request.META.get("HTTP_AUTHORIZATION", "")
+    if not header.startswith("Bearer "):
+        return None
+    token = header.split(" ", 1)[1].strip()
+    if not token:
+        return None
+
+    jwt_tokens = JWTTokens()
+    status, _ = jwt_tokens.verify_access_token(token)
+    if status != 200:
+        return None
+    try:
+        payload = jwt.decode(token, settings.SECRET_KEY, algorithms=["HS256"])
+        return get_user_model().objects.filter(id=payload.get("user_id")).first()
+    except (jwt.InvalidTokenError, ValueError, TypeError):
+        return None
+
+
 class JWTTokens:
     """Управление JWT токенами: создание, верификация, обновление."""
 

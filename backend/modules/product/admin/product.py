@@ -1,11 +1,11 @@
+from django import forms
 from django.contrib import admin
+from django.utils import timezone
 from django.utils.html import format_html
-from django.utils.safestring import mark_safe
-from django.contrib.auth import get_user_model
 
-from modules.product.models.product import Category, Tag, Product
+from modules.core.admin.mixins import RoleAdminMixin
+from modules.product.models.product import Category, Product, Tag
 
-User = get_user_model()
 
 @admin.register(Category)
 class CategoryAdmin(admin.ModelAdmin):
@@ -23,25 +23,42 @@ class TagAdmin(admin.ModelAdmin):
     search_fields = ("name",)
 
 
+class ProductAdminForm(forms.ModelForm):
+    class Meta:
+        model = Product
+        fields = "__all__"
+
+    def clean(self):
+        cleaned = super().clean()
+        status = cleaned.get("moderation_status")
+        comment = (cleaned.get("moderation_comment") or "").strip()
+        if status == Product.ModerationStatus.REJECTED and not comment:
+            self.add_error("moderation_comment", "Укажите причину отклонения для автора")
+        return cleaned
+
+
 @admin.register(Product)
-class ProductAdmin(admin.ModelAdmin):
+class ProductAdmin(RoleAdminMixin, admin.ModelAdmin):
+    allowed_roles = ("Moderator", "Admin")
+    form = ProductAdminForm
+
     # --- Отображение в списке ---
     list_display = (
-        "title", 
-        "author", 
-        "category", 
-        "price", 
-        "moderation_badge",  # Наш кастомный цветной статус
-        "created_at"
+        "title",
+        "author",
+        "category",
+        "price",
+        "moderation_badge",
+        "created_at",
     )
     list_filter = ("moderation_status", "category", "created_at")
     search_fields = ("title", "description", "author__email", "author__username")
-    
+
     list_select_related = ("author", "category")
     list_prefetch_related = ("tags",)
     autocomplete_fields = ("author", "category")
-    filter_horizontal = ("tags",)  # Красивое горизонтальное меню для ManyToMany
-    readonly_fields = ("created_at", "updated_at")
+    filter_horizontal = ("tags",)
+    readonly_fields = ("created_at", "updated_at", "moderated_at")
 
     fieldsets = (
         ("Основная информация", {
@@ -51,12 +68,12 @@ class ProductAdmin(admin.ModelAdmin):
             "fields": ("description", "file")
         }),
         ("Модерация и цена", {
-            "fields": ("price", "moderation_status"),
-            "classes": ("wide",)  # Растягивает блок на всю ширину
+            "fields": ("price", "moderation_status", "moderation_comment", "moderated_at"),
+            "classes": ("wide",)
         }),
         ("Системная информация", {
             "fields": ("created_at", "updated_at"),
-            "classes": ("collapse",)  # Скрывает блок в спойлер (сворачивает)
+            "classes": ("collapse",)
         }),
     )
 
@@ -64,13 +81,28 @@ class ProductAdmin(admin.ModelAdmin):
 
     @admin.action(description="✅ Одобрить выбранные продукты")
     def approve_products(self, request, queryset):
-        updated = queryset.update(moderation_status=Product.ModerationStatus.APPROVED)
+        updated = queryset.update(
+            moderation_status=Product.ModerationStatus.APPROVED,
+            moderated_at=timezone.now(),
+        )
         self.message_user(request, f"{updated} продуктов успешно одобрено.")
 
     @admin.action(description="❌ Отклонить выбранные продукты")
     def reject_products(self, request, queryset):
-        updated = queryset.update(moderation_status=Product.ModerationStatus.REJECTED)
+        queryset.filter(moderation_comment="").update(moderation_comment="Отклонено модератором")
+        updated = queryset.update(
+            moderation_status=Product.ModerationStatus.REJECTED,
+            moderated_at=timezone.now(),
+        )
         self.message_user(request, f"{updated} продуктов отклонено.")
+
+    def save_model(self, request, obj, form, change):
+        if obj.moderation_status in (
+            Product.ModerationStatus.APPROVED,
+            Product.ModerationStatus.REJECTED,
+        ) and not obj.moderated_at:
+            obj.moderated_at = timezone.now()
+        super().save_model(request, obj, form, change)
 
     # --- Красивые цветные бейджи для статуса ---
     @admin.display(description="Статус модерации", ordering="moderation_status")
