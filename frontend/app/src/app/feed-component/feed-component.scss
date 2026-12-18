@@ -82,6 +82,10 @@
     align-items: end;
     padding: 1rem;
 
+    &:focus {
+      outline: none;
+    }
+
     &__field {
       display: flex;
       flex-direction: column;

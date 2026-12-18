@@ -39,6 +39,7 @@ export class FeedComponent implements OnInit {
   public loading = signal(true);
   public loadingMore = signal(false);
   public error = signal<string | null>(null);
+  public filtersOpen = signal(false);
 
   private filterTimer?: ReturnType<typeof setTimeout>;
   private requestId = 0;
@@ -62,6 +63,24 @@ export class FeedComponent implements OnInit {
   ngOnInit(): void {
     this.loadCatalogs();
     this.loadProducts();
+  }
+
+  public onSearchFocus(): void {
+    this.filtersOpen.set(true);
+  }
+
+  public onSearchBlur(event: FocusEvent): void {
+    const next = event.relatedTarget as HTMLElement | null;
+    if (!next?.closest('.feed-filters')) {
+      this.filtersOpen.set(false);
+    }
+  }
+
+  public onFiltersFocusOut(event: FocusEvent): void {
+    const next = event.relatedTarget as HTMLElement | null;
+    if (!next?.closest('.feed-filters') && !next?.closest('.feed-header--search')) {
+      this.filtersOpen.set(false);
+    }
   }
 
   public onSearchInput(event: Event): void {
