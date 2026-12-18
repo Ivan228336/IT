@@ -45,6 +45,7 @@ class Product(models.Model):
     price = models.DecimalField(max_digits=10, decimal_places=2, verbose_name="Цена")
 
     file = models.FileField(upload_to="products/files/%Y/%m/%d/", blank=True, null=True)
+    image = models.ImageField(upload_to="products/images/%Y/%m/%d/", blank=True, null=True, verbose_name="Изображение")
 
     moderation_status = models.CharField(
         max_length=20,

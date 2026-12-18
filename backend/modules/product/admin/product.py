@@ -65,7 +65,7 @@ class ProductAdmin(RoleAdminMixin, admin.ModelAdmin):
             "fields": ("title", "author", "category", "tags")
         }),
         ("Контент", {
-            "fields": ("description", "file")
+            "fields": ("description", "file", "image")
         }),
         ("Модерация и цена", {
             "fields": ("price", "moderation_status", "moderation_comment", "moderated_at"),

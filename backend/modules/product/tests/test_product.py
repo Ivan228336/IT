@@ -4,7 +4,7 @@ from django.core.files.uploadedfile import SimpleUploadedFile
 from django.utils import timezone
 
 from modules.product.models import Deal, Product, Transaction
-from modules.product.tests.base import BaseAPITestCase
+from modules.product.tests.base import BaseAPITestCase, image_upload
 
 
 class ProductCatalogTests(BaseAPITestCase):
@@ -113,6 +113,20 @@ class ProductCatalogTests(BaseAPITestCase):
     def test_detail_not_found(self):
         self.assertEqual(self.api_get("/api/product/id/999999/").status_code, 404)
 
+    def test_catalog_and_detail_show_image(self):
+        product = self.create_product(self.author, title="С обложкой")
+        product.image = image_upload()
+        product.save()
+
+        item = self.api_get("/api/product/all/", data={"search": "обложк"}).json()["items"][0]
+        self.assertTrue(item["image"].endswith("cover.png"))
+
+        without_image = self.api_get("/api/product/all/", data={"search": "Курс Python"}).json()["items"][0]
+        self.assertIsNone(without_image["image"])
+
+        detail = self.api_get(f"/api/product/id/{product.id}/").json()
+        self.assertTrue(detail["image"].endswith("cover.png"))
+
 
 class ProductCreateTests(BaseAPITestCase):
     def setUp(self):
@@ -165,7 +179,44 @@ class ProductCreateTests(BaseAPITestCase):
         )
         self.assertEqual(resp.status_code, 200)
         self.assertIsNone(resp.json()["file"])
+        self.assertIsNone(resp.json()["image"])
         self.assertEqual(resp.json()["tags"], [])
+
+    def test_create_with_image(self):
+        resp = self.api_post_multipart(
+            self.url,
+            {
+                "title": "С картинкой",
+                "description": "Описание",
+                "price": "10.00",
+                "category_id": self.category.id,
+                "image": image_upload(),
+            },
+            user=self.author,
+        )
+        self.assertEqual(resp.status_code, 200, resp.content)
+        data = resp.json()
+        self.assertTrue(data["image"].endswith("cover.png"))
+        self.assertEqual(data["moderation_status"], "PENDING")
+        product = Product.objects.get(id=data["id"])
+        self.assertTrue(product.image.name.endswith(".png"))
+
+    def test_create_invalid_image(self):
+        upload = SimpleUploadedFile("bad.png", b"not an image", content_type="image/png")
+        resp = self.api_post_multipart(
+            self.url,
+            {
+                "title": "Плохая картинка",
+                "description": "Описание",
+                "price": "10.00",
+                "category_id": self.category.id,
+                "image": upload,
+            },
+            user=self.author,
+        )
+        self.assertEqual(resp.status_code, 400)
+        self.assertIn("изображением", resp.json()["detail"])
+        self.assertFalse(Product.objects.filter(title="Плохая картинка").exists())
 
     def test_create_invalid_category(self):
         resp = self.api_post_multipart(
@@ -323,6 +374,54 @@ class ProductFileTests(BaseAPITestCase):
     def test_update_file_missing(self):
         resp = self.api_patch_multipart(f"/api/product/{self.product.id}/file/", {}, user=self.author)
         self.assertEqual(resp.status_code, 422)
+
+
+class ProductImageTests(BaseAPITestCase):
+    def setUp(self):
+        super().setUp()
+        self.author = self.create_user("author@example.com")
+        self.other = self.create_user("other@example.com")
+        self.product = self.create_product(self.author, status=Product.ModerationStatus.APPROVED)
+
+    def test_update_image_requires_auth(self):
+        resp = self.api_patch_multipart(f"/api/product/{self.product.id}/image/", {"image": image_upload()})
+        self.assertEqual(resp.status_code, 401)
+
+    def test_update_image_forbidden(self):
+        resp = self.api_patch_multipart(
+            f"/api/product/{self.product.id}/image/", {"image": image_upload()}, user=self.other
+        )
+        self.assertEqual(resp.status_code, 403)
+
+    def test_update_image_not_found(self):
+        resp = self.api_patch_multipart("/api/product/999999/image/", {"image": image_upload()}, user=self.author)
+        self.assertEqual(resp.status_code, 404)
+
+    def test_update_image_success_resets_moderation(self):
+        resp = self.api_patch_multipart(
+            f"/api/product/{self.product.id}/image/", {"image": image_upload("new_cover.png")}, user=self.author
+        )
+        self.assertEqual(resp.status_code, 200, resp.content)
+        data = resp.json()
+        self.assertTrue(data["image"].endswith("new_cover.png"))
+        self.assertEqual(data["moderation_status"], "PENDING")
+        self.product.refresh_from_db()
+        self.assertTrue(self.product.image.name.endswith("new_cover.png"))
+        self.assertEqual(self.product.moderation_status, Product.ModerationStatus.PENDING)
+
+    def test_update_image_missing(self):
+        resp = self.api_patch_multipart(f"/api/product/{self.product.id}/image/", {}, user=self.author)
+        self.assertEqual(resp.status_code, 422)
+
+    def test_update_image_invalid(self):
+        upload = SimpleUploadedFile("bad.png", b"not an image", content_type="image/png")
+        resp = self.api_patch_multipart(
+            f"/api/product/{self.product.id}/image/", {"image": upload}, user=self.author
+        )
+        self.assertEqual(resp.status_code, 400)
+        self.assertIn("изображением", resp.json()["detail"])
+        self.product.refresh_from_db()
+        self.assertEqual(self.product.moderation_status, Product.ModerationStatus.APPROVED)
 
 
 class ProductDeleteTests(BaseAPITestCase):

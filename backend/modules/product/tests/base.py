@@ -4,6 +4,7 @@ from decimal import Decimal
 
 from django.contrib.auth import get_user_model
 from django.core.files.base import ContentFile
+from django.core.files.uploadedfile import SimpleUploadedFile
 from django.test import TestCase, override_settings
 
 from modules.auth_service.utils.token import JWTTokens
@@ -12,6 +13,17 @@ from modules.product.models import Category, Deal, Product, Tag, Transaction, Wa
 
 User = get_user_model()
 PASSWORD = "Str0ng!Pass1"
+
+
+def image_upload(name="cover.png"):
+    """Валидная PNG-картинка для тестов загрузки изображений."""
+    from io import BytesIO
+
+    from PIL import Image
+
+    buffer = BytesIO()
+    Image.new("RGB", (2, 2), "red").save(buffer, format="PNG")
+    return SimpleUploadedFile(name, buffer.getvalue(), content_type="image/png")
 
 
 class BaseAPITestCase(TestCase):

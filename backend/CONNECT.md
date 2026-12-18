@@ -139,6 +139,7 @@ function extractError(body: any): string {
 | POST | `/api/product/` | да | Создать продукт (multipart) → на модерацию |
 | PATCH | `/api/product/{id}/` | да (автор) | Редактировать продукт (JSON) |
 | PATCH | `/api/product/{id}/file/` | да (автор) | Заменить файл (multipart) |
+| PATCH | `/api/product/{id}/image/` | да (автор) | Заменить изображение-обложку (multipart) |
 | DELETE | `/api/product/{id}/` | да (автор) | Удалить продукт |
 | GET | `/api/product/my/` | да | Мои продукты (все статусы) |
 | GET | `/api/product/moderation/` | да (модератор) | Очередь модерации |
@@ -201,6 +202,7 @@ function extractError(body: any): string {
   "id": 1,
   "title": "Курс Python",
   "price": "250.50",
+  "image": "/media/products/images/2026/01/01/cover.png",
   "category": {"id": 2, "name": "Курсы", "slug": "kursy", "parent_id": null},
   "author": {"id": 3, "username": "author", "average_rating": 0.0, "photo": null}
 }
@@ -215,6 +217,7 @@ function extractError(body: any): string {
   "description": "Подробное описание",
   "price": "250.50",
   "file": "/media/products/files/2026/01/01/guide.pdf",
+  "image": "/media/products/images/2026/01/01/cover.png",
   "moderation_status": "APPROVED",
   "moderation_comment": "",
   "moderated_at": "2026-01-01T10:00:00+07:00",
@@ -226,7 +229,7 @@ function extractError(body: any): string {
 }
 ```
 
-`file` равен `null`, если файла нет или у текущего пользователя нет прав на файл (аноним, не покупавший пользователь, покупатель с активной/возвращённой сделкой). В `all/` полей модерации и файла нет.
+`file` равен `null`, если файла нет или у текущего пользователя нет прав на файл (аноним, не покупавший пользователь, покупатель с активной/возвращённой сделкой). `image` — URL обложки или `null`, если она не загружена; обложка публична для всех, кто видит карточку (включая каталог `all/`), и не требует авторизации при загрузке по URL. В `all/` полей модерации и `file` нет, но `image` есть.
 
 **Статусы продукта**: `DRAFT` (Черновик), `PENDING` (На модерации), `APPROVED` (Одобрено), `REJECTED` (Отклонено).
 
@@ -423,14 +426,16 @@ form.append('price', '250.50');
 form.append('category_id', String(categoryId));
 selectedTagIds.forEach((id) => form.append('tags', String(id))); // несколько раз!
 if (file) form.append('file', file, file.name);
+if (image) form.append('image', image, image.name); // опционально: обложка (валидное изображение)
 
 const res = await fetch(`${API}/product/`, {
   method: 'POST',
   headers: { Authorization: `Bearer ${access}` }, // Content-Type НЕ указывать
   body: form,
 });
-// 200 FullProductCard (moderation_status: "PENDING")
-// 400 {"detail": "Категория не найдена"} | {"detail": "Некоторые теги не найдены"}
+// 200 FullProductCard (moderation_status: "PENDING", image — URL обложки или null)
+// 400 {"detail": "Категория не найдена"} | {"detail": "Некоторые теги не найдены"} |
+//     {"detail": "Файл не является изображением"}
 // 401 {"detail": "Unauthorized"}
 // 422 {"detail": [{"loc": ["body", "payload", "price"], "msg": "..."}]}
 ```
@@ -465,6 +470,23 @@ const res = await fetch(`${API}/product/${id}/file/`, {
 });
 // 200 FullProductCard; 422 если файл не передан; 403/404
 ```
+
+Замена изображения-обложки:
+
+```ts
+const form = new FormData();
+form.append('image', image, image.name);
+const res = await fetch(`${API}/product/${id}/image/`, {
+  method: 'PATCH',
+  headers: { Authorization: `Bearer ${access}` }, // Content-Type НЕ указывать
+  body: form,
+});
+// 200 FullProductCard (новый image; если продукт был APPROVED/REJECTED — снова PENDING)
+// 400 {"detail": "Файл не является изображением"}
+// 422 если изображение не передано; 403/404
+```
+
+Показ обложки на фронте: `<img [src]="environment.mediaUrl + product.image">`, если `product.image` не `null`. В каталоге `GET /api/product/all/` поле `image` уже присутствует в каждой краткой карточке.
 
 Удаление:
 

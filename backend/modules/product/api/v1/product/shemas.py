@@ -33,8 +33,13 @@ class ShortProductCardSchema(Schema):
     id: int
     title: str
     price: Decimal
+    image: Optional[str] = None
     category: CategorySchema
     author: AuthorShortSchema
+
+    @staticmethod
+    def resolve_image(obj):
+        return obj.image.url if obj.image else None
 
 
 # Полная карточка (для страницы товара)
@@ -44,6 +49,7 @@ class FullProductCardSchema(Schema):
     description: str
     price: Decimal
     file: Optional[str] = None
+    image: Optional[str] = None
     moderation_status: str
     moderation_comment: str = ""
     moderated_at: Optional[datetime] = None
