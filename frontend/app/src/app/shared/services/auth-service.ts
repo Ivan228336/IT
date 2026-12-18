@@ -3,6 +3,7 @@ import {
   EmailVerified,
   LoginSchemaIn,
   LoginSchemaOut,
+  RefreshSchemaIn,
   SuccessResponse,
   UserRegister,
 } from './auth-service.types';
@@ -21,6 +22,7 @@ export class AuthService {
       .post<SuccessResponse>(this.apiUrl + '/auth/register/', body)
       .pipe(tap((user) => console.log('Создан пользователь:', user)));
   }
+
   login(body: LoginSchemaIn): Observable<LoginSchemaOut> {
     return this.http
       .post<LoginSchemaOut>(this.apiUrl + '/auth/authorization', body)
@@ -29,7 +31,7 @@ export class AuthService {
           console.log('Пользователь залогинен:', user);
           this.token = user.access;
           this.refresh = user.refresh;
-        })
+        }),
       );
   }
 
@@ -41,8 +43,31 @@ export class AuthService {
           console.log('Пользователь верифицирован:', user);
           this.token = user.access;
           this.refresh = user.refresh;
-        })
+        }),
       );
+  }
+
+  refreshTokens(): Observable<LoginSchemaOut> {
+    const body: RefreshSchemaIn = { refresh: this.refresh ?? '' };
+    return this.http.post<LoginSchemaOut>(this.apiUrl + '/auth/update_tokens', body).pipe(
+      tap((tokens) => {
+        if (tokens?.access) {
+          this.token = tokens.access;
+        }
+        if (tokens?.refresh) {
+          this.refresh = tokens.refresh;
+        }
+      }),
+    );
+  }
+
+  clear(): void {
+    localStorage.removeItem('token');
+    localStorage.removeItem('refresh');
+  }
+
+  me() {
+    return this.http.get<{ username: string; email: string; is_active: boolean }>(this.apiUrl + '/auth/me/');
   }
 
   get token(): string | null {

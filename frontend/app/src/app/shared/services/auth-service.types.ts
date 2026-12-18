@@ -26,6 +26,10 @@ export type EmailVerified = {
   refresh_exp: string;
 };
 
+export type RefreshSchemaIn = {
+  refresh: string;
+};
+
 export type SuccessResponse = {
   success: boolean;
   message: string;
