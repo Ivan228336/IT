@@ -1,17 +1,198 @@
 <div class="profile-out">
   <div class="profile-container">
-    @if (loading()) {
-      <p>Загрузка профиля...</p>
+    <a class="profile__back" routerLink="/">← Назад в ленту</a>
+
+    @if (loadingProfile()) {
+      <p class="profile-state">Загрузка профиля...</p>
+    } @else if (profileError()) {
+      <p class="profile-message profile-message--error">{{ profileError() }}</p>
     } @else {
-      @if (error()) {
-        <p class="error">{{ error() }}</p>
-      } @else {
-        <h2>Профиль пользователя</h2>
-        <div class="profile-info">
+      <header class="profile-header">
+        <div class="profile-header__info">
+          <h1>Профиль пользователя</h1>
           <p><strong>Никнейм:</strong> {{ userUsername() }}</p>
           <p><strong>Email:</strong> {{ userEmail() }}</p>
         </div>
+        <button type="button" class="profile-header__toggle" (click)="toggleCreateForm()">
+          {{ showCreateForm() ? 'Отмена' : 'Создать продукт' }}
+        </button>
+      </header>
+
+      @if (createSuccess()) {
+        <p class="profile-message profile-message--success">{{ createSuccess() }}</p>
       }
+
+      @if (showCreateForm()) {
+        <section class="product-form-card">
+          <h2>Новый продукт</h2>
+          <form class="product-form" (submit)="onCreateProduct($event)">
+            <label class="product-form__field">
+              <span class="product-form__label">Название</span>
+              <input
+                class="product-form__control"
+                placeholder="Название продукта"
+                [value]="title()"
+                (input)="onTitleInput($event)"
+              />
+            </label>
+
+            <label class="product-form__field">
+              <span class="product-form__label">Цена, ₽</span>
+              <input
+                class="product-form__control"
+                type="number"
+                min="0.01"
+                step="0.01"
+                placeholder="0.00"
+                [value]="price()"
+                (input)="onPriceInput($event)"
+              />
+            </label>
+
+            <label class="product-form__field">
+              <span class="product-form__label">Категория</span>
+              <select
+                class="product-form__control"
+                [value]="categoryId()"
+                (change)="onCategoryChange($event)"
+              >
+                <option value="">Выберите категорию</option>
+                @for (category of categories(); track category.id) {
+                  <option [value]="category.id">{{ category.name }}</option>
+                }
+              </select>
+            </label>
+
+            <label class="product-form__field product-form__field--wide">
+              <span class="product-form__label">Описание</span>
+              <textarea
+                class="product-form__control product-form__control--textarea"
+                placeholder="Подробное описание продукта"
+                [value]="description()"
+                (input)="onDescriptionInput($event)"
+              ></textarea>
+            </label>
+
+            @if (tags().length) {
+              <div class="product-form__field product-form__field--wide">
+                <span class="product-form__label">Теги</span>
+                <div class="product-form__tags">
+                  @for (tag of tags(); track tag.id) {
+                    <label class="product-form__tag">
+                      <input
+                        type="checkbox"
+                        [checked]="selectedTagIds().includes(tag.id)"
+                        (change)="onTagToggle(tag.id, $event)"
+                      />
+                      {{ tag.name }}
+                    </label>
+                  }
+                </div>
+              </div>
+            }
+
+            <label class="product-form__field product-form__field--wide">
+              <span class="product-form__label">Файл продукта (необязательно)</span>
+              <input
+                class="product-form__control product-form__control--file"
+                type="file"
+                (change)="onFileChange($event)"
+              />
+              @if (selectedFile(); as file) {
+                <span class="product-form__file-name">{{ file.name }}</span>
+              }
+            </label>
+
+            @if (createError()) {
+              <p class="profile-message profile-message--error product-form__message">
+                {{ createError() }}
+              </p>
+            }
+
+            <button
+              type="submit"
+              class="product-form__submit"
+              [disabled]="!canCreate() || creating()"
+            >
+              {{ creating() ? 'Отправка...' : 'Создать продукт' }}
+            </button>
+          </form>
+        </section>
+      }
+
+      <section class="my-products">
+        <div class="my-products__header">
+          <h2>Мои продукты</h2>
+          <label class="my-products__filter">
+            Статус:
+            <select
+              class="my-products__select"
+              [value]="statusFilter()"
+              (change)="onStatusChange($event)"
+            >
+              <option value="">Все</option>
+              <option value="PENDING">На модерации</option>
+              <option value="APPROVED">Одобрено</option>
+              <option value="REJECTED">Отклонено</option>
+              <option value="DRAFT">Черновик</option>
+            </select>
+          </label>
+        </div>
+
+        @if (productsLoading()) {
+          <p class="my-products__state">Загрузка продуктов...</p>
+        } @else if (productsError()) {
+          <p class="my-products__state my-products__state--error">{{ productsError() }}</p>
+        } @else if (products().length === 0) {
+          <p class="my-products__state">
+            {{
+              statusFilter()
+                ? 'Продуктов с таким статусом нет'
+                : 'У вас пока нет продуктов'
+            }}
+          </p>
+        } @else {
+          <div class="my-products__grid">
+            @for (product of products(); track product.id) {
+              <article class="my-product">
+                <div class="my-product__top">
+                  <span
+                    class="my-product__status my-product__status--{{ product.moderation_status.toLowerCase() }}"
+                  >
+                    {{ statusLabels[product.moderation_status] }}
+                  </span>
+                  <span class="my-product__date">
+                    {{ product.created_at | date: 'dd.MM.yyyy' }}
+                  </span>
+                </div>
+                <h3 class="my-product__title">{{ product.title }}</h3>
+                <p class="my-product__meta">
+                  {{ product.category.name }} · {{ product.price | number: '1.0-2' }} ₽
+                </p>
+                @if (product.moderation_comment) {
+                  <p class="my-product__comment">
+                    Комментарий модератора: {{ product.moderation_comment }}
+                  </p>
+                }
+                <a class="my-product__link" [routerLink]="['/product', product.id]">
+                  Открыть карточку
+                </a>
+              </article>
+            }
+          </div>
+
+          @if (hasMoreProducts()) {
+            <button
+              type="button"
+              class="my-products__more"
+              [disabled]="productsLoadingMore()"
+              (click)="loadMoreProducts()"
+            >
+              {{ productsLoadingMore() ? 'Загрузка...' : 'Показать ещё' }}
+            </button>
+          }
+        }
+      </section>
     }
   </div>
 </div>
