@@ -73,6 +73,70 @@
       }
     }
   }
+  &-filters {
+    @include material;
+
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+    gap: 0.75rem;
+    align-items: end;
+    padding: 1rem;
+
+    &__field {
+      display: flex;
+      flex-direction: column;
+      gap: 0.25rem;
+      min-width: 0;
+    }
+
+    &__label {
+      padding-left: 0.5rem;
+      color: #222222;
+      font-size: 0.85rem;
+    }
+
+    &__control {
+      width: 100%;
+      box-sizing: border-box;
+      padding: 0.5rem 0.75rem;
+      border: 1px solid rgba(34, 60, 80, 0.15);
+      border-radius: 1rem;
+      background-color: #fff;
+      box-shadow: 0px 2px 3px 0px rgba(34, 60, 80, 0.3);
+      color: #222222;
+      font: inherit;
+
+      &:focus {
+        outline: none;
+        border-color: #007991;
+      }
+    }
+
+    &__reset {
+      padding: 0.55rem 1rem;
+      border-radius: 2rem;
+      background-color: #0f766e;
+      color: #fff;
+      font-size: 0.95rem;
+      font-weight: 600;
+      text-align: center;
+      transition: filter ease-in-out 0.2s;
+
+      &:hover:not(:disabled) {
+        filter: opacity(75%);
+      }
+
+      &:active:not(:disabled) {
+        filter: brightness(80%);
+        transition: filter ease-in-out 0.1s;
+      }
+
+      &:disabled {
+        filter: opacity(50%);
+        cursor: not-allowed;
+      }
+    }
+  }
   &-content {
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
@@ -85,6 +149,45 @@
       padding: 2rem 1rem;
       text-align: center;
       color: #666;
+    }
+
+    &--error {
+      color: #b42318;
+    }
+  }
+  &-results {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.75rem;
+
+    &__count {
+      color: #666;
+      font-size: 0.9rem;
+    }
+
+    &__more {
+      padding: 0.6rem 1.75rem;
+      border-radius: 2rem;
+      background-color: #0f766e;
+      color: #fff;
+      font-size: 1rem;
+      font-weight: 600;
+      transition: filter ease-in-out 0.2s;
+
+      &:hover:not(:disabled) {
+        filter: opacity(75%);
+      }
+
+      &:active:not(:disabled) {
+        filter: brightness(80%);
+        transition: filter ease-in-out 0.1s;
+      }
+
+      &:disabled {
+        filter: opacity(50%);
+        cursor: not-allowed;
+      }
     }
   }
 }

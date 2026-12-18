@@ -6,7 +6,12 @@
       </span>
       <div class="feed-header--search">
         <tabler-icon icon="search"></tabler-icon>
-        <input placeholder="Поиск" class="feed-header--search__input" />
+        <input
+          placeholder="Поиск по названию"
+          class="feed-header--search__input"
+          [value]="search()"
+          (input)="onSearchInput($event)"
+        />
       </div>
       <div>
         <button class="feed-header--button" routerLink="/profile">
@@ -14,19 +19,116 @@
         </button>
       </div>
     </header>
+
+    <section class="feed-filters">
+      <label class="feed-filters__field">
+        <span class="feed-filters__label">Категория</span>
+        <select
+          class="feed-filters__control"
+          [value]="categoryId()"
+          (change)="onCategoryChange($event)"
+        >
+          <option value="">Все категории</option>
+          @for (category of categories(); track category.id) {
+            <option [value]="category.id">{{ category.name }}</option>
+          }
+        </select>
+      </label>
+
+      <label class="feed-filters__field">
+        <span class="feed-filters__label">Тег</span>
+        <select class="feed-filters__control" [value]="tagId()" (change)="onTagChange($event)">
+          <option value="">Все теги</option>
+          @for (tag of tags(); track tag.id) {
+            <option [value]="tag.id">{{ tag.name }}</option>
+          }
+        </select>
+      </label>
+
+      <label class="feed-filters__field">
+        <span class="feed-filters__label">Цена от</span>
+        <input
+          type="number"
+          min="0"
+          placeholder="0"
+          class="feed-filters__control"
+          [value]="priceMin()"
+          (input)="onPriceMinInput($event)"
+        />
+      </label>
+
+      <label class="feed-filters__field">
+        <span class="feed-filters__label">Цена до</span>
+        <input
+          type="number"
+          min="0"
+          placeholder="Без ограничений"
+          class="feed-filters__control"
+          [value]="priceMax()"
+          (input)="onPriceMaxInput($event)"
+        />
+      </label>
+
+      <label class="feed-filters__field">
+        <span class="feed-filters__label">ID автора</span>
+        <input
+          type="number"
+          min="1"
+          placeholder="Любой"
+          class="feed-filters__control"
+          [value]="authorId()"
+          (input)="onAuthorIdInput($event)"
+        />
+      </label>
+
+      <button
+        type="button"
+        class="feed-filters__reset"
+        [disabled]="!hasActiveFilters()"
+        (click)="resetFilters()"
+      >
+        Сбросить
+      </button>
+    </section>
+
     <div class="feed-content">
       @if (loading()) {
         <p class="feed-content--state">Загрузка товаров...</p>
       } @else if (error()) {
-        <p class="feed-content--state">{{ error() }}</p>
+        <p class="feed-content--state feed-content--error">{{ error() }}</p>
       } @else if (products().length === 0) {
-        <p class="feed-content--state">Товаров пока нет</p>
+        <p class="feed-content--state">
+          {{
+            hasActiveFilters()
+              ? 'По выбранным фильтрам ничего не найдено'
+              : 'Товаров пока нет'
+          }}
+        </p>
       } @else {
         @for (product of products(); track product.id) {
           <app-product-card-component [product]="product" />
         }
       }
     </div>
+
+    @if (!loading() && !error() && products().length > 0) {
+      <div class="feed-results">
+        <span class="feed-results__count">
+          Показано {{ products().length }} из {{ totalItems() }}
+        </span>
+        @if (hasMore()) {
+          <button
+            type="button"
+            class="feed-results__more"
+            [disabled]="loadingMore()"
+            (click)="loadMore()"
+          >
+            {{ loadingMore() ? 'Загрузка...' : 'Показать ещё' }}
+          </button>
+        }
+      </div>
+    }
+
     <footer>Footer</footer>
   </div>
 </div>
