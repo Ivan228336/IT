@@ -33,7 +33,7 @@ class UserAdmin(UserAdmin):
             None,
             {
                 "classes": ("wide",),
-                "fields": ("email", "password1", "password2"),
+                "fields": ("email", "username", "password1", "password2"),
             },
         ),
     )
@@ -47,7 +47,7 @@ class UserAdmin(UserAdmin):
     )
     list_display_links = ("id", "username")
     list_editable = ("is_active",)
-    search_fields = ("email",)
+    search_fields = ("email", "username")
 
     readonly_fields = ("date_joined",)
 
