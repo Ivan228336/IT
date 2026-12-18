@@ -15,10 +15,16 @@
       </div>
     </header>
     <div class="feed-content">
-      @for (item of dummyItems; track $index) {
-      <div
-        style="background-color: gainsboro; height: 12rem; border-radius: 1rem"
-      ></div>
+      @if (loading()) {
+        <p class="feed-content--state">Загрузка товаров...</p>
+      } @else if (error()) {
+        <p class="feed-content--state">{{ error() }}</p>
+      } @else if (products().length === 0) {
+        <p class="feed-content--state">Товаров пока нет</p>
+      } @else {
+        @for (product of products(); track product.id) {
+          <app-product-card-component [product]="product" />
+        }
       }
     </div>
     <footer>Footer</footer>

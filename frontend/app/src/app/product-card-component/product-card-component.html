@@ -1,0 +1,17 @@
+<article class="product-card">
+  <div class="product-card__image">
+    @if (product.image) {
+      <img [src]="product.image" [alt]="product.title" loading="lazy" />
+    } @else {
+      <span class="product-card__image-placeholder">Нет изображения</span>
+    }
+  </div>
+
+  <h3 class="product-card__title" [title]="product.title">{{ product.title }}</h3>
+
+  <p class="product-card__price">{{ product.price | number: '1.0-2' }} ₽</p>
+
+  <button type="button" class="product-card__buy" [routerLink]="['/product', product.id]">
+    Купить
+  </button>
+</article>
