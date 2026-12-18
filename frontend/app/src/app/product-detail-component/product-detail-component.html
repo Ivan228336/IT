@@ -1,6 +1,54 @@
 <div class="product-detail-out">
   <div class="product-detail-container">
-    <h1>Детали товара</h1>
-    <p>Товар #{{ productId }}</p>
+    <a class="product-detail__back" routerLink="/">← Назад в ленту</a>
+
+    @if (loading()) {
+      <p class="product-detail__state">Загрузка товара...</p>
+    } @else if (error()) {
+      <p class="product-detail__state product-detail__state--error">{{ error() }}</p>
+    } @else if (product(); as item) {
+      <article class="product-detail__card">
+        <div class="product-detail__media">
+          @if (item.image) {
+            <img [src]="item.image" [alt]="item.title" />
+          } @else {
+            <span class="product-detail__image-placeholder">Нет изображения</span>
+          }
+        </div>
+
+        <div class="product-detail__info">
+          <span class="product-detail__category">{{ item.category.name }}</span>
+
+          <h1 class="product-detail__title">{{ item.title }}</h1>
+
+          <div class="product-detail__meta">
+            <span class="product-detail__author">Автор: {{ item.author.username }}</span>
+            <span class="product-detail__rating">★ {{ item.author.average_rating }}</span>
+            <span class="product-detail__date">
+              Опубликован {{ item.created_at | date: 'dd.MM.yyyy' }}
+            </span>
+          </div>
+
+          <p class="product-detail__description">{{ item.description }}</p>
+
+          @if (item.tags.length) {
+            <ul class="product-detail__tags">
+              @for (tag of item.tags; track tag.id) {
+                <li>{{ tag.name }}</li>
+              }
+            </ul>
+          }
+
+          <div class="product-detail__footer">
+            <p class="product-detail__price">{{ item.price | number: '1.0-2' }} ₽</p>
+            <button type="button" class="product-detail__buy" (click)="onBuy()">Купить</button>
+          </div>
+
+          @if (purchaseMessage()) {
+            <p class="product-detail__note">{{ purchaseMessage() }}</p>
+          }
+        </div>
+      </article>
+    }
   </div>
 </div>

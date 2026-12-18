@@ -52,16 +52,21 @@
     margin-top: auto;
     padding: 0.6rem 1rem;
     border: none;
-    border-radius: 0.75rem;
-    background-color: #2f6fed;
+    border-radius: 2rem;
+    background-color: #0f766e;
     color: #fff;
     font-size: 1rem;
     font-weight: 600;
     cursor: pointer;
-    transition: background-color 0.2s ease;
+    transition: filter ease-in-out 0.2s;
 
     &:hover {
-      background-color: #2558bd;
+      filter: opacity(75%);
+    }
+
+    &:active {
+      filter: brightness(80%);
+      transition: filter ease-in-out 0.1s;
     }
   }
 }

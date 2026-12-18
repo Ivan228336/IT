@@ -21,6 +21,22 @@ export type ProductShort = {
   author: ProductAuthor;
 };
 
+export type ProductTag = {
+  id: number;
+  name: string;
+};
+
+export type ProductFull = ProductShort & {
+  description: string;
+  file: string | null;
+  moderation_status: string;
+  moderation_comment: string;
+  moderated_at: string | null;
+  created_at: string;
+  updated_at: string;
+  tags: ProductTag[];
+};
+
 export type Pagination = {
   total_items: number;
   offset: number;
