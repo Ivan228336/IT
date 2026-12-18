@@ -35,3 +35,14 @@ export type SuccessResponse = {
   message: string;
   detail: string | null;
 };
+
+export type CurrentUser = {
+  id: number;
+  username: string;
+  email: string;
+  photo: string | null;
+  average_rating: number;
+  roles: string[];
+  is_moderator: boolean;
+  is_arbitrator: boolean;
+};

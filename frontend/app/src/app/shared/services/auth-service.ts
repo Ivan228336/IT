@@ -1,5 +1,6 @@
 import { inject, Injectable } from '@angular/core';
 import {
+  CurrentUser,
   EmailVerified,
   LoginSchemaIn,
   LoginSchemaOut,
@@ -67,9 +68,8 @@ export class AuthService {
   }
 
   me() {
-    return this.http.get<{ username: string; email: string; is_active: boolean }>(this.apiUrl + '/auth/me/');
+    return this.http.get<CurrentUser>(this.apiUrl + '/auth/me/');
   }
-
   get token(): string | null {
     return localStorage.getItem('token');
   }

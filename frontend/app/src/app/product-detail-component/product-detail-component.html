@@ -17,35 +17,190 @@
         </div>
 
         <div class="product-detail__info">
-          <span class="product-detail__category">{{ item.category.name }}</span>
+          @if (editing()) {
+            <form class="product-edit" (submit)="saveEdit($event)">
+              <h2 class="product-edit__heading">Редактирование карточки</h2>
 
-          <h1 class="product-detail__title">{{ item.title }}</h1>
+              <label class="product-edit__field">
+                <span class="product-edit__label">Название</span>
+                <input
+                  class="product-edit__control"
+                  placeholder="Название продукта"
+                  [value]="editTitle()"
+                  (input)="onEditTitleInput($event)"
+                />
+              </label>
 
-          <div class="product-detail__meta">
-            <span class="product-detail__author">Автор: {{ item.author.username }}</span>
-            <span class="product-detail__rating">★ {{ item.author.average_rating }}</span>
-            <span class="product-detail__date">
-              Опубликован {{ item.created_at | date: 'dd.MM.yyyy' }}
-            </span>
-          </div>
+              <div class="product-edit__row">
+                <label class="product-edit__field">
+                  <span class="product-edit__label">Цена, ₽</span>
+                  <input
+                    class="product-edit__control"
+                    type="number"
+                    min="0.01"
+                    step="0.01"
+                    placeholder="0.00"
+                    [value]="editPrice()"
+                    (input)="onEditPriceInput($event)"
+                  />
+                </label>
 
-          <p class="product-detail__description">{{ item.description }}</p>
+                <label class="product-edit__field">
+                  <span class="product-edit__label">Категория</span>
+                  <select
+                    class="product-edit__control"
+                    [value]="editCategoryId()"
+                    (change)="onEditCategoryChange($event)"
+                  >
+                    <option value="">Выберите категорию</option>
+                    @for (category of categories(); track category.id) {
+                      <option [value]="category.id">{{ category.name }}</option>
+                    }
+                  </select>
+                </label>
+              </div>
 
-          @if (item.tags.length) {
-            <ul class="product-detail__tags">
-              @for (tag of item.tags; track tag.id) {
-                <li>{{ tag.name }}</li>
+              <label class="product-edit__field">
+                <span class="product-edit__label">Описание</span>
+                <textarea
+                  class="product-edit__control product-edit__control--textarea"
+                  placeholder="Подробное описание продукта"
+                  [value]="editDescription()"
+                  (input)="onEditDescriptionInput($event)"
+                ></textarea>
+              </label>
+
+              @if (tags().length) {
+                <div class="product-edit__field">
+                  <span class="product-edit__label">Теги</span>
+                  <div class="product-edit__tags">
+                    @for (tag of tags(); track tag.id) {
+                      <label
+                        class="product-edit__tag"
+                        [class.product-edit__tag--active]="editTagIds().includes(tag.id)"
+                      >
+                        <input
+                          type="checkbox"
+                          [checked]="editTagIds().includes(tag.id)"
+                          (change)="onEditTagToggle(tag.id, $event)"
+                        />
+                        <span class="product-edit__tag-check" aria-hidden="true"></span>
+                        <span class="product-edit__tag-name">{{ tag.name }}</span>
+                      </label>
+                    }
+                  </div>
+                </div>
               }
-            </ul>
-          }
 
-          <div class="product-detail__footer">
-            <p class="product-detail__price">{{ item.price | number: '1.0-2' }} ₽</p>
-            <button type="button" class="product-detail__buy" (click)="onBuy()">Купить</button>
-          </div>
+              <label class="product-edit__field">
+                <span class="product-edit__label">Заменить файл (необязательно)</span>
+                <input
+                  class="product-edit__control product-edit__control--file"
+                  type="file"
+                  (change)="onEditFileChange($event)"
+                />
+                @if (editFile(); as file) {
+                  <span class="product-edit__file-name">{{ file.name }}</span>
+                }
+              </label>
 
-          @if (purchaseMessage()) {
-            <p class="product-detail__note">{{ purchaseMessage() }}</p>
+              @if (editError()) {
+                <p class="product-detail__note product-detail__note--error">{{ editError() }}</p>
+              }
+
+              <div class="product-edit__actions">
+                <button
+                  type="submit"
+                  class="product-edit__save"
+                  [disabled]="!canSaveEdit() || saving()"
+                >
+                  {{ saving() ? 'Сохранение...' : 'Сохранить' }}
+                </button>
+                <button
+                  type="button"
+                  class="product-edit__cancel"
+                  [disabled]="saving()"
+                  (click)="cancelEdit()"
+                >
+                  Отмена
+                </button>
+              </div>
+            </form>
+          } @else {
+            <span class="product-detail__category">{{ item.category.name }}</span>
+
+            <h1 class="product-detail__title">{{ item.title }}</h1>
+
+            <div class="product-detail__meta">
+              <span class="product-detail__author">Автор: {{ item.author.username }}</span>
+              <span class="product-detail__rating">★ {{ item.author.average_rating }}</span>
+              <span class="product-detail__date">
+                Опубликован {{ item.created_at | date: 'dd.MM.yyyy' }}
+              </span>
+            </div>
+
+            <p class="product-detail__description">{{ item.description }}</p>
+
+            @if (item.tags.length) {
+              <ul class="product-detail__tags">
+                @for (tag of item.tags; track tag.id) {
+                  <li>{{ tag.name }}</li>
+                }
+              </ul>
+            }
+
+            @if (isAuthor()) {
+              <div class="product-detail__owner">
+                <div class="product-detail__owner-actions">
+                  @if (item.file) {
+                    <button
+                      type="button"
+                      class="product-detail__download"
+                      [disabled]="downloading()"
+                      (click)="downloadFile(item)"
+                    >
+                      {{ downloading() ? 'Скачивание...' : 'Скачать файл' }}
+                    </button>
+                  }
+                  <button
+                    type="button"
+                    class="product-detail__edit"
+                    (click)="startEdit(item)"
+                  >
+                    Редактировать
+                  </button>
+                </div>
+
+                <div class="product-detail__owner-status">
+                  <span
+                    class="product-detail__status product-detail__status--{{ item.moderation_status.toLowerCase() }}"
+                  >
+                    {{ statusLabels[item.moderation_status] }}
+                  </span>
+                  @if (item.moderation_comment) {
+                    <span class="product-detail__comment">
+                      Комментарий модератора: {{ item.moderation_comment }}
+                    </span>
+                  }
+                </div>
+              </div>
+            }
+
+            @if (actionSuccess()) {
+              <p class="product-detail__note">{{ actionSuccess() }}</p>
+            }
+            @if (actionError()) {
+              <p class="product-detail__note product-detail__note--error">{{ actionError() }}</p>
+            }
+
+            <div class="product-detail__footer">
+              <p class="product-detail__price">{{ item.price | number: '1.0-2' }} ₽</p>
+              <button type="button" class="product-detail__buy" (click)="onBuy()">Купить</button>
+            </div>
+
+            @if (purchaseMessage()) {
+              <p class="product-detail__note">{{ purchaseMessage() }}</p>
+            }
           }
         </div>
       </article>
