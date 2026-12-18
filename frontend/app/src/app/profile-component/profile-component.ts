@@ -63,7 +63,8 @@ export class ProfileComponent implements OnInit {
       Boolean(this.title().trim()) &&
       Boolean(this.description().trim()) &&
       Number(this.price()) > 0 &&
-      Boolean(this.categoryId()),
+      Boolean(this.categoryId()) &&
+      Boolean(this.selectedFile()),
   );
 
   public hasMoreProducts = computed(() => this.products().length < this.totalItems());
@@ -129,7 +130,16 @@ export class ProfileComponent implements OnInit {
 
   public onCreateProduct(event: Event): void {
     event.preventDefault();
-    if (!this.canCreate() || this.creating()) {
+    if (this.creating()) {
+      return;
+    }
+    if (!this.canCreate()) {
+      this.createSuccess.set(null);
+      this.createError.set(
+        this.selectedFile()
+          ? 'Заполните все обязательные поля'
+          : 'Прикрепите файл продукта',
+      );
       return;
     }
 
@@ -142,10 +152,8 @@ export class ProfileComponent implements OnInit {
       formData.append('tags', String(tagId));
     }
 
-    const file = this.selectedFile();
-    if (file) {
-      formData.append('file', file, file.name);
-    }
+    const file = this.selectedFile()!;
+    formData.append('file', file, file.name);
 
     this.creating.set(true);
     this.createError.set(null);

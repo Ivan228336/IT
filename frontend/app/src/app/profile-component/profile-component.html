@@ -78,13 +78,17 @@
                 <span class="product-form__label">Теги</span>
                 <div class="product-form__tags">
                   @for (tag of tags(); track tag.id) {
-                    <label class="product-form__tag">
+                    <label
+                      class="product-form__tag"
+                      [class.product-form__tag--active]="selectedTagIds().includes(tag.id)"
+                    >
                       <input
                         type="checkbox"
                         [checked]="selectedTagIds().includes(tag.id)"
                         (change)="onTagToggle(tag.id, $event)"
                       />
-                      {{ tag.name }}
+                      <span class="product-form__tag-check" aria-hidden="true"></span>
+                      <span class="product-form__tag-name">{{ tag.name }}</span>
                     </label>
                   }
                 </div>
@@ -92,10 +96,13 @@
             }
 
             <label class="product-form__field product-form__field--wide">
-              <span class="product-form__label">Файл продукта (необязательно)</span>
+              <span class="product-form__label">
+                Файл продукта <span class="product-form__required">*</span>
+              </span>
               <input
                 class="product-form__control product-form__control--file"
                 type="file"
+                required
                 (change)="onFileChange($event)"
               />
               @if (selectedFile(); as file) {
