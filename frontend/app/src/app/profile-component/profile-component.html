@@ -1,6 +1,17 @@
 <div class="profile-out">
   <div class="profile-container">
-    <p>Auth: {{token()}}</p>
-    <p>Refresh: {{refresh()}}</p>
+    @if (loading()) {
+      <p>Загрузка профиля...</p>
+    } @else {
+      @if (error()) {
+        <p class="error">{{ error() }}</p>
+      } @else {
+        <h2>Профиль пользователя</h2>
+        <div class="profile-info">
+          <p><strong>Никнейм:</strong> {{ userUsername() }}</p>
+          <p><strong>Email:</strong> {{ userEmail() }}</p>
+        </div>
+      }
+    }
   </div>
 </div>
