@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, Input } from '@angular/core';
+import { ChangeDetectionStrategy, Component, Input, signal } from '@angular/core';
 import { DecimalPipe } from '@angular/common';
 import { RouterLink } from '@angular/router';
 import { ProductShort } from '../shared/models/product.types';
@@ -12,4 +12,10 @@ import { ProductShort } from '../shared/models/product.types';
 })
 export class ProductCardComponent {
   @Input({ required: true }) product!: ProductShort;
+
+  public imageFailed = signal(false);
+
+  onImageError(): void {
+    this.imageFailed.set(true);
+  }
 }

@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" role="img" aria-label="PostgreSQL">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#134e4a"/>
+      <stop offset="1" stop-color="#5eead4"/>
+    </linearGradient>
+  </defs>
+  <rect width="800" height="600" fill="url(#bg)"/>
+  <g fill="none" stroke="#ffffff" stroke-width="7" opacity="0.7">
+    <ellipse cx="590" cy="170" rx="110" ry="40"/>
+    <path d="M480 170v180c0 22 49 40 110 40s110-18 110-40V170"/>
+    <path d="M480 260c0 22 49 40 110 40s110-18 110-40"/>
+    <path d="M480 350c0 22 49 40 110 40s110-18 110-40"/>
+  </g>
+  <text x="60" y="300" font-family="Inter, Segoe UI, sans-serif" font-size="58" font-weight="700" fill="#ffffff">PostgreSQL</text>
+  <text x="60" y="360" font-family="Inter, Segoe UI, sans-serif" font-size="28" fill="#ccfbf1">Базы данных</text>
+</svg>

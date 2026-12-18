@@ -19,6 +19,7 @@ export class ProductDetailComponent implements OnInit {
   public loading = signal(true);
   public error = signal<string | null>(null);
   public purchaseMessage = signal<string | null>(null);
+  public imageFailed = signal(false);
 
   ngOnInit(): void {
     const id = this.route.snapshot.paramMap.get('id');
@@ -46,5 +47,9 @@ export class ProductDetailComponent implements OnInit {
 
   onBuy(): void {
     this.purchaseMessage.set('Покупка пока недоступна — функционал в разработке.');
+  }
+
+  onImageError(): void {
+    this.imageFailed.set(true);
   }
 }

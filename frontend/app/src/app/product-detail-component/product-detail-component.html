@@ -9,8 +9,8 @@
     } @else if (product(); as item) {
       <article class="product-detail__card">
         <div class="product-detail__media">
-          @if (item.image) {
-            <img [src]="item.image" [alt]="item.title" />
+          @if (item.image && !imageFailed()) {
+            <img [src]="item.image" [alt]="item.title" (error)="onImageError()" />
           } @else {
             <span class="product-detail__image-placeholder">Нет изображения</span>
           }

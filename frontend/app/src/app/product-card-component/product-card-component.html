@@ -1,7 +1,12 @@
 <article class="product-card">
   <div class="product-card__image">
-    @if (product.image) {
-      <img [src]="product.image" [alt]="product.title" loading="lazy" />
+    @if (product.image && !imageFailed()) {
+      <img
+        [src]="product.image"
+        [alt]="product.title"
+        loading="lazy"
+        (error)="onImageError()"
+      />
     } @else {
       <span class="product-card__image-placeholder">Нет изображения</span>
     }

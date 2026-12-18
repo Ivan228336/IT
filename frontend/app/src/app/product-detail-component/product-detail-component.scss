@@ -22,12 +22,21 @@
 
   &__back {
     align-self: flex-start;
+    padding: 0.5rem 1rem;
+    border-radius: 2rem;
+    background-color: #fff;
+    box-shadow: 0px 2px 3px 0px rgba(34, 60, 80, 0.3);
     color: #0f766e;
     font-weight: 600;
     text-decoration: none;
+    transition: filter ease-in-out 0.2s;
 
     &:hover {
-      text-decoration: underline;
+      filter: opacity(75%);
+    }
+
+    &:active {
+      filter: brightness(80%);
     }
   }
 

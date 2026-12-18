@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" role="img" aria-label="Чертежи">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#075985"/>
+      <stop offset="1" stop-color="#67e8f9"/>
+    </linearGradient>
+  </defs>
+  <rect width="800" height="600" fill="url(#bg)"/>
+  <g stroke="#ffffff" stroke-width="6" fill="none" opacity="0.75">
+    <rect x="470" y="130" width="240" height="180" rx="12"/>
+    <circle cx="590" cy="220" r="60"/>
+    <line x1="470" y1="380" x2="710" y2="380"/>
+    <line x1="470" y1="420" x2="650" y2="420"/>
+    <line x1="470" y1="460" x2="680" y2="460"/>
+  </g>
+  <text x="60" y="300" font-family="Inter, Segoe UI, sans-serif" font-size="64" font-weight="700" fill="#ffffff">Чертежи</text>
+  <text x="60" y="360" font-family="Inter, Segoe UI, sans-serif" font-size="28" fill="#e0f2fe">Инженерная графика</text>
+</svg>
